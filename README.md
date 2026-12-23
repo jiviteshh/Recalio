@@ -1,3 +1,5 @@
+
+
 # 🧠 Recallio
 
 **Your mind has enough to remember.**
@@ -18,7 +20,7 @@ The application has a **Next.js frontend**, a **FastAPI backend**, **PostgreSQL 
 - [🛠️ Requirements](#️-requirements)
 - [🚀 Local development](#-local-development)
 - [🔧 Configuration](#-configuration)
-- [🗄️ Database migrations](#️-database-migrations)
+- [🗄️ Database migrations](#-database-migrations)
 - [🔌 API overview](#-api-overview)
 - [🔒 Privacy and security](#-privacy-and-security)
 - [🧪 Testing](#-testing)
@@ -111,11 +113,13 @@ Use a local PostgreSQL installation with pgvector, or start the optional databas
 docker compose up -d db
 ```
 
-> ⚠️ The Compose file uses development-only credentials. Do not reuse those credentials in a deployed environment. The first Alembic migration enables the `vector` extension, so the PostgreSQL installation must include pgvector and the database user must be allowed to create the extension if it is not already enabled.
+> ⚠️ The Compose file uses development-only credentials. Do not reuse those credentials in a deployed environment. The baseline Alembic migration enables the `vector` extension, so the PostgreSQL installation must include pgvector and the database user must be allowed to create the extension if it is not already enabled.
 
 ### 2️⃣ Configure and install the backend
 
-Copy `backend/.env.example` to `backend/.env`. Generate a unique `SECRET_KEY` of at least 32 characters:
+Copy `backend/.env.example` to `backend/.env`.
+
+Generate a unique `SECRET_KEY` of at least 32 characters:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -188,7 +192,7 @@ Backend settings are read from `backend/.env` (or the process environment). Fron
 
 | Variable | Component | Default/example | Purpose |
 |---|---|---|---|
-| `DATABASE_URL` | Backend | Local PostgreSQL URL in `.env.example` | SQLAlchemy connection string. |
+| `DATABASE_URL` | Backend | PostgreSQL connection string | SQLAlchemy connection string. |
 | `SECRET_KEY` | Backend | Must be set | Signs session tokens and derives the protected-memory encryption key. Use a unique random value of at least 32 characters and keep it stable. |
 | `APP_ENV` | Backend | `development` | Application environment. |
 | `FRONTEND_URL` | Backend | `http://localhost:3000` | Allowed credentialed browser origin for CORS. |
@@ -206,7 +210,7 @@ Backend settings are read from `backend/.env` (or the process environment). Fron
 
 ---
 
-## **🗄️ Database migrations**
+## 🗄️ Database migrations
 
 Apply the migration from the `backend/` directory:
 
@@ -216,8 +220,8 @@ alembic upgrade head
 
 The single baseline migration creates the complete schema needed by the current application:
 
-| Revision        | Change                                                                                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Revision | Change |
+|---|---|
 | `0001_baseline` | Creates users, memories, memory versions, conversations, and answer feedback tables. Sets up pgvector embeddings, request idempotency, and fields for dates and sensitive memories. |
 
 > ⚠️ Do not change or lose the `SECRET_KEY` after protected memories have been saved unless you have a deliberate key-rotation and re-encryption procedure. The application needs the original key to decrypt those records.
@@ -284,7 +288,7 @@ FastAPI's generated OpenAPI page at `/docs` also documents request and response 
 ### 🛡️ Protected memories and encryption limits
 
 - Protected memory content and its date/time metadata are encrypted in PostgreSQL with AES-256-GCM. A random nonce is used for each encryption, and the 256-bit encryption key is derived from `SECRET_KEY` using HKDF-SHA256.
-- Archived memory-version text is also encrypted. The migration encrypts existing protected records and version content.
+- Archived memory-version text is also encrypted. The baseline migration handles the schema for the current application.
 - Normal API responses redact protected text and date fields. The UI requires explicit confirmation before requesting the decrypted content.
 - Protected memory content is excluded from Cohere answer context. Search can report that a protected memory may be relevant without using its plaintext to generate an answer.
 - **Embeddings are not encrypted.** Protected memory embeddings remain in PostgreSQL so the app can find relevant protected records. Treat the database and its backups as sensitive.
@@ -328,9 +332,12 @@ Unit tests cover schemas, password/token handling, encryption, date extraction, 
 
 ## 🛠️ Troubleshooting
 
-- **Database unavailable:** Check that PostgreSQL is running, pgvector is available, `DATABASE_URL` is correct, and migrations have been applied.
-- **Protected memory cannot be decrypted:** Confirm that the original `SECRET_KEY` is still configured and that migration `0005_sensitive_memory_encryption` completed.
-- **Answer generation unavailable:** Check `COHERE_API_KEY`, `COHERE_MODEL`, account model access, network connectivity, and provider limits.
-- **Embedding unavailable on first start:** Confirm network access for the initial model download, then verify the backend's model configuration and available disk space.
-- **Browser API requests fail:** Check that the backend is running, `FASTAPI_URL` points to it, and `FRONTEND_URL` exactly matches the browser origin.
-- **Dates appear in the wrong timezone:** Set the correct IANA timezone in the frontend or edit the extracted date in the Dates view.
+| Issue | What to check |
+|---|---|
+| 🗄️ **Database unavailable** | Check that PostgreSQL is running, pgvector is available, `DATABASE_URL` is correct, and migrations have been applied. |
+| 🔐 **Protected memory cannot be decrypted** | Confirm that the original `SECRET_KEY` is still configured and that the baseline migration completed. |
+| 🤖 **Answer generation unavailable** | Check `COHERE_API_KEY`, `COHERE_MODEL`, account model access, network connectivity, and provider limits. |
+| 🧠 **Embedding unavailable on first start** | Confirm network access for the initial model download, then verify the backend's model configuration and available disk space. |
+| 🌐 **Browser API requests fail** | Check that the backend is running, `FASTAPI_URL` points to it, and `FRONTEND_URL` exactly matches the browser origin. |
+| 📅 **Dates appear in the wrong timezone** | Set the correct IANA timezone in the frontend or edit the extracted date in the Dates view. |
+
