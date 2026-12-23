@@ -206,25 +206,21 @@ Backend settings are read from `backend/.env` (or the process environment). Fron
 
 ---
 
-## 🗄️ Database migrations
+## **🗄️ Database migrations**
 
-Apply all migrations from `backend/`:
+Apply the migration from the `backend/` directory:
 
 ```bash
 alembic upgrade head
 ```
 
-The single baseline migration creates the schema needed by the current application:
+The single baseline migration creates the complete schema needed by the current application:
 
-| Revision | Change |
-| --- | --- |
-| `0001_initial` | Users, memories, and pgvector embeddings. |
-| `0002_memory_versions` | Archived memory versions and timestamps. |
-| `0003_memory_request_idempotency` | Idempotent memory creation requests. |
-| `0004_memory_intelligence` | Conversations, answer feedback, protected-memory flags, and date metadata. |
-| `0005_sensitive_memory_encryption` | Encryption of protected memory content, date metadata, and archived version content, including existing records. |
+| Revision        | Change                                                                                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0001_baseline` | Creates users, memories, memory versions, conversations, and answer feedback tables. Sets up pgvector embeddings, request idempotency, and fields for dates and sensitive memories. |
 
-> ⚠️ Do not change or lose the `SECRET_KEY` after protected memories have been saved unless you have a deliberate key-rotation and re-encryption procedure; the application cannot decrypt those records without the original key.
+> ⚠️ Do not change or lose the `SECRET_KEY` after protected memories have been saved unless you have a deliberate key-rotation and re-encryption procedure. The application needs the original key to decrypt those records.
 
 ---
 
