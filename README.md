@@ -214,10 +214,10 @@ Apply all migrations from `backend/`:
 alembic upgrade head
 ```
 
-The migration sequence records the schema's evolution:
+The single baseline migration creates the schema needed by the current application:
 
 | Revision | Change |
-|---|---|
+| --- | --- |
 | `0001_initial` | Users, memories, and pgvector embeddings. |
 | `0002_memory_versions` | Archived memory versions and timestamps. |
 | `0003_memory_request_idempotency` | Idempotent memory creation requests. |
@@ -332,19 +332,9 @@ Unit tests cover schemas, password/token handling, encryption, date extraction, 
 
 ## 🛠️ Troubleshooting
 
-| Issue | Solution |
-|---|---|
-| **Database unavailable** | Check that PostgreSQL is running, pgvector is available, `DATABASE_URL` is correct, and migrations have been applied. |
-| **Protected memory cannot be decrypted** | Confirm that the original `SECRET_KEY` is still configured and that migration `0005_sensitive_memory_encryption` completed. |
-| **Answer generation unavailable** | Check `COHERE_API_KEY`, `COHERE_MODEL`, account model access, network connectivity, and provider limits. |
-| **Embedding unavailable on first start** | Confirm network access for the initial model download, then verify the backend's model configuration and available disk space. |
-| **Browser API requests fail** | Check that the backend is running, `FASTAPI_URL` points to it, and `FRONTEND_URL` exactly matches the browser origin. |
-| **Dates appear in the wrong timezone** | Set the correct IANA timezone in the frontend or edit the extracted date in the Dates view. |
-
----
-
-<p align="center">
-
-  **🧠 Recallio — Your mind has enough to remember.**
-
-</p>
+- **Database unavailable:** Check that PostgreSQL is running, pgvector is available, `DATABASE_URL` is correct, and migrations have been applied.
+- **Protected memory cannot be decrypted:** Confirm that the original `SECRET_KEY` is still configured and that migration `0005_sensitive_memory_encryption` completed.
+- **Answer generation unavailable:** Check `COHERE_API_KEY`, `COHERE_MODEL`, account model access, network connectivity, and provider limits.
+- **Embedding unavailable on first start:** Confirm network access for the initial model download, then verify the backend's model configuration and available disk space.
+- **Browser API requests fail:** Check that the backend is running, `FASTAPI_URL` points to it, and `FRONTEND_URL` exactly matches the browser origin.
+- **Dates appear in the wrong timezone:** Set the correct IANA timezone in the frontend or edit the extracted date in the Dates view.
