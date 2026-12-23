@@ -1,0 +1,20 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: minimind
+      POSTGRES_PASSWORD: minimind
+      POSTGRES_DB: minimind
+    ports:
+      - "5432:5432"
+    volumes:
+      - minimind-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minimind -d minimind"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  minimind-postgres:
